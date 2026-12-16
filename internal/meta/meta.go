@@ -24,6 +24,9 @@ type TagInfo struct {
 	Attached []string
 	// Vulns is the vulnerability scan summary, nil if not available.
 	Vulns *Vulns
+	// Labels lists the labels the registry put on the artifact, e.g. Harbor's
+	// "approved" or "prod". Empty when the registry reports none.
+	Labels []string
 }
 
 // Vulns summarizes a vulnerability scan.
@@ -73,6 +76,7 @@ type Capabilities struct {
 	Pulled     bool
 	Signatures bool
 	Vulns      bool
+	Labels     bool
 }
 
 // Provider returns vendor metadata for all tags of a repository in bulk.
