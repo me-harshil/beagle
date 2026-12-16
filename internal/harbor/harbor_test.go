@@ -190,3 +190,30 @@ func TestTagMetadata(t *testing.T) {
 		t.Fatalf("nested repository tags = %v", nested)
 	}
 }
+
+func TestTagLabels(t *testing.T) {
+	r, url := newHarbor(t)
+	r.Harbor.Labels = map[string][]string{"demo/app:v1.0.0": {"approved", "prod"}}
+	c, err := harbor.Detect(context.Background(), url, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	infos, err := c.Tags(context.Background(), "demo/app")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(infos["v1.0.0"].Labels, ","); got != "approved,prod" {
+		t.Fatalf("v1.0.0 labels = %q", got)
+	}
+	if !c.Capabilities().Labels {
+		t.Error("Harbor should report that it fills labels, or the UI never shows the column")
+	}
+	// A repository without labels reports none, not an error.
+	none, err := c.Tags(context.Background(), "cache/library/nginx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := none["1.27"].Labels; len(got) != 0 {
+		t.Fatalf("1.27 labels = %v, want none", got)
+	}
+}
