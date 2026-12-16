@@ -77,7 +77,7 @@ func (c *Client) Name() string { return "harbor" }
 
 // Capabilities implements meta.Provider.
 func (c *Client) Capabilities() meta.Capabilities {
-	return meta.Capabilities{Pushed: true, Pulled: true, Signatures: true, Vulns: true}
+	return meta.Capabilities{Pushed: true, Pulled: true, Signatures: true, Vulns: true, Labels: true}
 }
 
 // Tags implements meta.Provider using the artifacts API.
