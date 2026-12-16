@@ -402,6 +402,7 @@ numbers (`0`-`255`) or `#rrggbb`.
 | `CREATED`  | `org.opencontainers.image.created` or the image config        | all without push times |
 | `PUSHED`, `PULLED` | Vendor API                                            | Harbor, Docker Hub, GHCR (`PUSHED` only) |
 | `VULNS`    | Harbor scan overview, e.g. `C1 H3` (critical/high/...)        | Harbor     |
+| `LABELS`   | Harbor artifact labels, e.g. `approved,prod`                  | Harbor     |
 
 Times are shown in local time, to the second (`2026-11-27 14:02:31`). Press
 `t` or use `:time age` to show ages (`5m`, `3d`) instead.
