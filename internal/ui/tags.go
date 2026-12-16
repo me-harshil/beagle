@@ -128,6 +128,16 @@ func (t *tagItem) signatures() []string {
 	return slices.Compact(out)
 }
 
+// anyLabels reports whether any tag carries a registry label.
+func (v *tagsView) anyLabels() bool {
+	for _, it := range v.all {
+		if it.meta != nil && len(it.meta.Labels) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 func (t *tagItem) attachedLabels() []string {
 	var out []string
 	if t.attach != nil {
@@ -315,6 +325,17 @@ func (v *tagsView) setColumns(caps meta.Capabilities) {
 			}
 			return "-"
 		}},
+	}
+	if caps.Labels {
+		cols = append(cols, tagColumn{column: column{title: "LABELS", max: 20}, value: func(t *tagItem) string {
+			if t.meta == nil || t.subject != nil {
+				return ""
+			}
+			if len(t.meta.Labels) == 0 {
+				return "-"
+			}
+			return strings.Join(t.meta.Labels, ",")
+		}})
 	}
 	if caps.Pushed {
 		cols = append(cols, tagColumn{column: column{title: "PUSHED", max: 19}, value: func(t *tagItem) string {
@@ -527,6 +548,13 @@ func (v *tagsView) update(e *env, msg tea.Msg) tea.Cmd {
 			if info, ok := msg.infos[it.name]; ok {
 				it.meta = &info
 			}
+		}
+		// The provider reports labels, but this repository may have none: drop the
+		// column rather than show a row of dashes.
+		if v.caps.Labels && !v.anyLabels() {
+			caps := v.caps
+			caps.Labels = false
+			v.setColumns(caps)
 		}
 		v.list.refresh()
 		if incomplete {
