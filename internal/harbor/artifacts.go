@@ -28,6 +28,10 @@ type Artifact struct {
 	} `json:"accessories"`
 	// ScanOverview is keyed by report MIME type.
 	ScanOverview map[string]ScanSummary `json:"scan_overview"`
+	Labels       []struct {
+		Name  string `json:"name"`
+		Color string `json:"color"`
+	} `json:"labels"`
 }
 
 // ScanSummary is one entry of an artifact's scan overview.
@@ -63,6 +67,7 @@ func (c *Client) Artifacts(ctx context.Context, repo string) ([]Artifact, error)
 		"with_tag":           {"true"},
 		"with_accessory":     {"true"},
 		"with_scan_overview": {"true"},
+		"with_label":         {"true"},
 	}
 	return list[Artifact](ctx, c, path, extra, map[string]string{"X-Accept-Vulnerabilities": vulnerabilityReportTypes})
 }
@@ -84,6 +89,11 @@ func (c *Client) Tags(ctx context.Context, repo string) (map[string]meta.TagInfo
 	out := map[string]meta.TagInfo{}
 	for _, a := range artifacts {
 		base := meta.TagInfo{Digest: a.Digest, Pushed: a.PushTime, Pulled: a.PullTime, Vulns: vulns(a.ScanOverview)}
+		for _, l := range a.Labels {
+			if l.Name != "" && !slices.Contains(base.Labels, l.Name) {
+				base.Labels = append(base.Labels, l.Name)
+			}
+		}
 		for _, acc := range a.Accessories {
 			t := strings.ToLower(acc.Type)
 			switch {
