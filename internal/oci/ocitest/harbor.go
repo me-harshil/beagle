@@ -29,6 +29,9 @@ type HarborAPI struct {
 	PullTimes map[string]time.Time
 	// Vulns sets the scan summary (severity -> count) per repository.
 	Vulns map[string]map[string]int
+	// Labels sets artifact labels per tag, keyed "repo:tag". Harbor labels
+	// belong to the artifact, so every tag of an artifact reports them.
+	Labels map[string][]string
 }
 
 var harborTime = time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
@@ -211,6 +214,24 @@ func (r *Registry) serveHarborArtifacts(w http.ResponseWriter, req *http.Request
 			"pull_time":   never,
 			"tags":        tagItems,
 			"accessories": accessories,
+		}
+		var labels []map[string]any
+		seen := map[string]bool{}
+		withLabel := req.URL.Query().Get("with_label") == "true"
+		for _, t := range tags {
+			if !withLabel {
+				break
+			}
+			for _, l := range h.Labels[repoName+":"+t] {
+				if seen[l] {
+					continue
+				}
+				seen[l] = true
+				labels = append(labels, map[string]any{"name": l, "color": "#4b9fd5"})
+			}
+		}
+		if len(labels) > 0 {
+			item["labels"] = labels
 		}
 		if summary, ok := h.Vulns[repoName]; ok {
 			item["scan_overview"] = map[string]any{
